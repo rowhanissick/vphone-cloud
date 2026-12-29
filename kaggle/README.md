@@ -33,6 +33,14 @@ that already exists in this repo (`vphone-linux/` and the three forks in `extern
    - Or make the repo public while testing (no token needed).
 4. Run the notebook cells. Save or copy the probe output.
 
+## Step 2: build the emulator (Phase 2)
+
+The notebook's Phase 2 cells run `build-emulator.sh`. It installs the build packages and
+Rust, fetches the three forks at the commits in `forks.lock` (a tarball has no submodules),
+builds reims-vgpu/metal2vulkan and QEMU (`-M vresearch101`) in scratch, and writes the
+install tree to `/kaggle/working/vphone-build-out`. Save that folder as a private Kaggle
+Dataset so later sessions skip the build. It was not run on Kaggle yet.
+
 ## What the probe decides
 
 | Probe result | What it means for the plan |

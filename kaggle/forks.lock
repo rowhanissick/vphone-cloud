@@ -1,0 +1,6 @@
+# Fork sources for the Kaggle build: name, clone URL, pinned commit, branch.
+# The commits are the gitlinks of external/ in this repo at the time of writing.
+# Keep them in step with `git ls-tree HEAD external/` when the submodules move.
+metal2vulkan https://github.com/atomsprout/metal2vulkan.git 8f60cae3bc53fad7722811e42762cb2d340d8848 vphone-windows
+qemu-vphone https://github.com/atomsprout/qemu-vphone.git 9184d2661f3658b9c36fdc7ca0051a8a44e4edb3 vphone-windows
+reims-vgpu https://github.com/atomsprout/reims-vgpu.git a987c269573d7faa3be39f93cebeb7eb32c1fc3b vphone-windows
