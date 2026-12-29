@@ -1,0 +1,52 @@
+# kaggle/
+
+Notes and scripts for the goal: run the virtual iPhone inside a Kaggle notebook
+(Linux x86-64, 4 cores, 29 GB RAM, 2x NVIDIA T4, up to 12 hours, 20 GB saved disk).
+
+The upstream repo is Windows-only at its app layer. This folder adapts the Linux side
+that already exists in this repo (`vphone-linux/` and the three forks in `external/`).
+
+## Step 1: find out what Kaggle allows
+
+`probe.sh` reports the notebook's limits. It changes nothing. It checks:
+
+- OS, root or sudo, apt-get;
+- CPU, RAM, /dev/shm;
+- free disk on `/`, `/kaggle/tmp`, `/kaggle/working`;
+- GPU (nvidia-smi, /dev/nvidia*, /dev/udmabuf);
+- Vulkan devices and `VK_EXT_external_memory_host`;
+- kernel pieces the Linux creation flow uses: `vhost_vsock`, `usbip` (`vhci_hcd`), FUSE;
+- `vm.max_map_count`;
+- network to GitHub and Apple's update server;
+- which build tools are already installed.
+
+### Run it
+
+1. On Kaggle, create a notebook (or import `vphone-cloud.ipynb` from this folder).
+2. In notebook settings choose:
+   - **Accelerator: GPU T4 x2**
+   - **Internet: on** (needs a phone-verified account)
+3. Make the private repo readable from the notebook. One of:
+   - **Kaggle Secret** named `GITHUB_TOKEN`: a GitHub fine-grained token with
+     read-only access to `rowhanissick/vphone-cloud`. The notebook reads it with
+     `kaggle_secrets.UserSecretsClient`.
+   - Or make the repo public while testing (no token needed).
+4. Run the notebook cells. Save or copy the probe output.
+
+## What the probe decides
+
+| Probe result | What it means for the plan |
+|---|---|
+| `VK_EXT_external_memory_host` present on a T4 Vulkan device | The GPU path can work. Then build QEMU + reims-vgpu from the forks. |
+| Missing Vulkan driver in the image | Install NVIDIA Vulkan files or use another render path first. |
+| `vhost_vsock` usable | `vphoned` control works the standard way. If not, the forks' userspace vsock relay must be used. |
+| No module loading / no FUSE (`vhci_hcd`, `apfs.ko`) | The normal `vphone-linux` create flow cannot run in the container. Making the phone must then use user-space paths, or the phone folder must be made elsewhere and attached as a Kaggle Dataset. |
+| Scratch disk under 75 GB | Making a phone in one session is likely out of space. |
+
+## Known gaps (to solve after the probe)
+
+- Kaggle gives 20 GB of saved disk; a finished phone folder is about 16 GB and the
+  download plus working tree needs about 75 GB. Scratch space must carry the build.
+- No display server: SDL needs a dummy/offscreen video driver or Xvfb.
+- The project tested only NVIDIA desktop cards; T4 is untested by upstream.
+- The phone image cannot be redistributed. Attach your own as a **private** Kaggle Dataset.
