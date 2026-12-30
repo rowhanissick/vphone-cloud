@@ -86,6 +86,13 @@ Build fix: QEMU needs nettle 3.10 or newer, but Ubuntu 24.04 has 3.9.1. The scri
 builds a static nettle 3.10.1 from source in scratch and points QEMU to it with
 `PKG_CONFIG_PATH` and `--libdir`. Runs 3 and 4 failed on this; run 5 has the fix.
 
+### Build result (Dec 30, 2026)
+
+Version 5 finished with exit code 0. `qemu-system-aarch64 --version`:
+`QEMU emulator version qemu-vphone-0.1.0_QEMU-10.2.2_10.1.3_hybrid`.
+Output: `/kaggle/working/vphone-build-out`, 663 MB (694 MB on disk), in about 40 minutes
+including wait time, on 4 cores. Save that folder as a private Dataset.
+
 ## What the probe decides
 
 | Probe result | What it means for the plan |

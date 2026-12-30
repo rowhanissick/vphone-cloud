@@ -45,7 +45,7 @@ do not keep it in `/kaggle/working` (20 GB limit, includes the 64 GB sparse `Dis
 |---|---|---|
 | 0 | Repo and probe (done) | `kaggle` branch has `probe.sh`, notebook and this plan |
 | 1 | Know the notebook limits (done) | Probe run on Dec 30, 2026: root, Ubuntu 24.04.4, 4 cores, 31.3 GB RAM, 2500 GB scratch, 2x Tesla T4. No Vulkan ICD, no `/dev/fuse`, no `/dev/vhost-vsock`, `vm.max_map_count=65530` |
-| 2 | Build the Linux emulator | QEMU + reims-vgpu built on the Kaggle image; saved as private dataset |
+| 2 | Build the Linux emulator (done) | QEMU + reims-vgpu built on the Kaggle image with nettle 3.10.1 from source; `/kaggle/working/vphone-build-out`, 663 MB. Save as private dataset |
 | 3 | Make the phone | Phone folder made on a Linux host and uploaded as private dataset |
 | 4 | Boot headless on Kaggle | Notebook starts the phone on T4; a screenshot shows the lock or home screen |
 | 5 | Use it | Tap/swipe from the notebook, app install, screenshots saved to `/kaggle/working` |
@@ -87,5 +87,5 @@ this fix.
 
 ## Immediate next step
 
-Wait for the Phase 2 build (notebook version 5), fix any error, then save
-`/kaggle/working/vphone-build-out` as a private Dataset.
+Phase 2 passed (version 5, Dec 30, 2026). Save `/kaggle/working/vphone-build-out` as a
+private Dataset. Then Phase 3: make the phone folder on a Linux host with root.
