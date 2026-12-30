@@ -44,7 +44,7 @@ do not keep it in `/kaggle/working` (20 GB limit, includes the 64 GB sparse `Dis
 | Phase | Goal | Done when |
 |---|---|---|
 | 0 | Repo and probe (done) | `kaggle` branch has `probe.sh`, notebook and this plan |
-| 1 | Know the notebook limits | Probe output recorded: GPU/Vulkan, modules, FUSE, disk, root |
+| 1 | Know the notebook limits (done) | Probe run on Dec 30, 2026: root, Ubuntu 24.04.4, 4 cores, 31.3 GB RAM, 2500 GB scratch, 2x Tesla T4. No Vulkan ICD, no `/dev/fuse`, no `/dev/vhost-vsock`, `vm.max_map_count=65530` |
 | 2 | Build the Linux emulator | QEMU + reims-vgpu built on the Kaggle image; saved as private dataset |
 | 3 | Make the phone | Phone folder made on a Linux host and uploaded as private dataset |
 | 4 | Boot headless on Kaggle | Notebook starts the phone on T4; a screenshot shows the lock or home screen |
@@ -55,14 +55,37 @@ do not keep it in `/kaggle/working` (20 GB limit, includes the 64 GB sparse `Dis
 | Risk | Effect | Fallback |
 |---|---|---|
 | **No kernel modules** (`vhci_hcd`, `apfs.ko`, `vhost_vsock`) | Create flow fails in the container. `vphoned` control does not work without `vhost_vsock`. | Make the phone outside Kaggle. Control with QMP (touch, keys, screendump) only. Or build QEMU from the atomsprout fork, which has a userspace vsock relay (`virtio-vsock-user-pci`). |
-| **No FUSE** | `sshfs` cannot mount the guest volumes during creation. | Same: create outside Kaggle. Not worth rewriting the create flow for v1. |
+| **No FUSE** | Probe: module `fuse` is loaded, but `/dev/fuse` and `fusermount3` are missing, so `sshfs` cannot mount. | Same: create outside Kaggle. Not worth rewriting the create flow for v1. |
 | **Vulkan on T4** | The Kaggle image may have no NVIDIA Vulkan driver file, or the T4 driver may lack `VK_EXT_external_memory_host`. Then reims-vgpu cannot start and the screen stays black. | Probe `vulkaninfo` first. Try installing matching NVIDIA Vulkan files in the container. Last resort: software Vulkan (lavapipe), very slow. Untested: upstream tested only an RTX 4080 SUPER. |
 | **No display** | The SDL window cannot open on a headless notebook. | Try Xvfb (userspace X server, no kernel module) or SDL's offscreen/dummy video driver. View the phone as images in notebook output; send input through QMP. Refresh is slow, not real-time video. |
 | **Disk and time** | Scratch is not guaranteed (about 70-90 GB), 12 h per session, phone copy takes time and space, 4 cores only. | Copy phone to scratch at start; keep build in the prebuilt dataset; keep the phone small (`--scale 2`, trimmed services); expect slow app launches under TCG with 4 cores. |
 | **Apple files** | The phone folder holds Apple software. | Keep the dataset private; never publish or share it. |
 
+## Probe results (Phase 1, done Dec 30, 2026)
+
+Notebook `rowhanissick/vphone-cloud-probe`, GPU T4 x2, Internet on, version 2:
+
+- root, Ubuntu 24.04.4 LTS, kernel 6.18.67+, apt-get works;
+- 4 cores, 31.3 GB RAM, 14 GB `/dev/shm`, 2500 GB free on `/tmp`, 20 GB on `/kaggle/working`;
+- 2x Tesla T4 (driver 580.178.04, 15360 MiB), `/dev/nvidia*` nodes present;
+- Vulkan: no ICD json files, `vulkaninfo` missing;
+- `fuse` loaded; `vhost_vsock` and `vhci_hcd` NOT loaded; `/dev/fuse` and `/dev/vhost-vsock` missing;
+- `usbip`, `fusermount3` missing; `vm.max_map_count = 65530`;
+- network to GitHub and Apple OK;
+- missing tools: cargo, rustc, clang, lld, meson, 7zz, zstd (the build script installs them).
+
+What it means: scratch disk is enough for the build. Making the phone stays outside Kaggle.
+T4 Vulkan is still unknown: install `vulkan-tools` and NVIDIA Vulkan files, then check
+`VK_EXT_external_memory_host`.
+
+## Build fix (Phase 2)
+
+QEMU configure needs nettle 3.10 or newer; Ubuntu 24.04 ships 3.9.1. Notebook versions 3
+and 4 failed there. `build-emulator.sh` now builds static nettle 3.10.1 from source in
+scratch and passes `PKG_CONFIG_PATH` and `--libdir` to QEMU. Notebook version 5 runs with
+this fix.
+
 ## Immediate next step
 
-Run `kaggle/vphone-cloud.ipynb` (GPU T4 x2, Internet on) and bring back the probe output.
-It decides phases 2 and 4: which Vulkan device exists, whether modules or FUSE are present,
-and how much scratch disk the session has.
+Wait for the Phase 2 build (notebook version 5), fix any error, then save
+`/kaggle/working/vphone-build-out` as a private Dataset.

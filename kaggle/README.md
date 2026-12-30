@@ -41,6 +41,26 @@ files are included.
 - network to GitHub and Apple's update server;
 - which build tools are already installed.
 
+### Probe result (Dec 30, 2026)
+
+Ran on Kaggle with GPU T4 x2 and Internet on, notebook `rowhanissick/vphone-cloud-probe`
+(version 2, about 30 s):
+
+- root, Ubuntu 24.04.4 LTS, kernel 6.18.67+, apt-get works;
+- 4 x86-64 cores (Xeon 2.00 GHz), 31.3 GB RAM, 14 GB `/dev/shm`;
+- scratch `/tmp` has 2500 GB free; `/kaggle/working` has 20 GB (saved);
+- 2x Tesla T4, driver 580.178.04, 15360 MiB each; `/dev/nvidia0/1/ctl/uvm/uvm-tools` present;
+- Vulkan: no ICD json files, `vulkaninfo` missing (package `vulkan-tools`);
+- modules: `fuse` loaded, `vhost_vsock` and `vhci_hcd` NOT loaded;
+- `/dev/fuse` and `/dev/vhost-vsock` missing; `usbip` and `fusermount3` missing;
+- `vm.max_map_count = 65530` (need 1048576 or more);
+- network to GitHub and Apple OK;
+- tools: git, python3, gcc, g++, ninja, cmake, make, pkg-config, 7z, curl, unzip, socat;
+  missing: cargo, rustc, clang, lld, meson, 7zz, zstd.
+
+So the phone folder must be made outside Kaggle (no `/dev/fuse`, no `/dev/vhost-vsock`),
+and the GPU path still needs NVIDIA Vulkan files in the notebook.
+
 ### Run it
 
 1. On Kaggle, create a notebook (or import `vphone-cloud.ipynb` from this folder).
@@ -60,7 +80,11 @@ The notebook's Phase 2 cells run `build-emulator.sh`. It installs the build pack
 Rust, fetches the three forks at the commits in `forks.lock` (a tarball has no submodules),
 builds reims-vgpu/metal2vulkan and QEMU (`-M vresearch101`) in scratch, and writes the
 install tree to `/kaggle/working/vphone-build-out`. Save that folder as a private Kaggle
-Dataset so later sessions skip the build. It was not run on Kaggle yet.
+Dataset so later sessions skip the build.
+
+Build fix: QEMU needs nettle 3.10 or newer, but Ubuntu 24.04 has 3.9.1. The script now
+builds a static nettle 3.10.1 from source in scratch and points QEMU to it with
+`PKG_CONFIG_PATH` and `--libdir`. Runs 3 and 4 failed on this; run 5 has the fix.
 
 ## What the probe decides
 
