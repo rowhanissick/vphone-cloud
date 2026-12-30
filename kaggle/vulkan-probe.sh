@@ -53,4 +53,21 @@ if command -v vulkaninfo >/dev/null; then
 else
   warn "vulkaninfo missing; cannot test"
 fi
+
+say "Can apt provide an NVIDIA Vulkan driver?"
+apt-cache search nvidia | grep -iE 'vulkan|gl-580|driver-580' | head -10 | sed 's/^/  /' || true
+
+say "Fallback: software Vulkan (lavapipe)"
+apt-get install -y -qq mesa-vulkan-drivers 2>&1 | tail -2
+if vulkaninfo --summary 2>&1 | grep -qi 'llvmpipe'; then
+  ok "lavapipe (llvmpipe) device found"
+  vulkaninfo --summary 2>&1 | grep -E 'deviceName|driverName|apiVersion' | sed 's/^/  /' || true
+  if vulkaninfo 2>/dev/null | grep -q 'VK_EXT_external_memory_host'; then
+    ok "lavapipe has VK_EXT_external_memory_host"
+  else
+    warn "lavapipe has no VK_EXT_external_memory_host"
+  fi
+else
+  warn "lavapipe not found"
+fi
 echo "  done"
