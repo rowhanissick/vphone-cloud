@@ -50,7 +50,7 @@ log "Installing system packages (apt)"
 $SUDO apt-get update -qq
 WANT_PKGS=(git ca-certificates curl unzip xz-utils zstd bzip2 python3 python3-pip pkg-config
   gcc g++ make cmake ninja-build meson binutils clang lld
-  libglib2.0-dev libpixman-1-dev libslirp-dev libssh-dev libzstd-dev nettle-dev libgnutls28-dev
+  libglib2.0-dev libpixman-1-dev libslirp-dev libssh-dev libzstd-dev nettle-dev libgmp-dev libgnutls28-dev
   libsdl2-dev libbz2-dev libx11-dev libxss-dev libxkbcommon-dev libwayland-dev wayland-protocols
   libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxtst-dev libdrm-dev libdecor-0-dev
   libudev-dev flex bison dtc libssl-dev
@@ -89,6 +89,30 @@ else
   [ -f "$LZFSE_PREFIX/lib/liblzfse.a" ] || die "lzfse build produced no liblzfse.a"
   LZFSE_CFLAGS=(--extra-cflags="-I$LZFSE_PREFIX/include")
   LZFSE_LDFLAGS=(--extra-ldflags="-L$LZFSE_PREFIX/lib")
+fi
+
+# nettle: QEMU needs >= 3.10; Ubuntu 24.04 ships 3.9.x, so build a static copy there.
+NETTLE_CFLAGS=(); NETTLE_LDFLAGS=(); NETTLE_PKGCONFIG=""
+sys_nettle=$(pkg-config --modversion nettle 2>/dev/null || echo 0)
+if [ "$(printf '%s\n3.10\n' "$sys_nettle" | sort -V | head -1)" = "3.10" ]; then
+  log "nettle: system $sys_nettle is new enough"
+else
+  log "nettle: system $sys_nettle is older than 3.10; building 3.10.1 (static)"
+  NETTLE_PREFIX="$WORK/nettle-prefix"
+  if [ ! -f "$NETTLE_PREFIX/lib/libnettle.a" ]; then
+    rm -rf "$WORK/nettle-src"
+    mkdir -p "$WORK/nettle-src"
+    curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o "$WORK/nettle.tar.gz" \
+      https://ftp.gnu.org/gnu/nettle/nettle-3.10.1.tar.gz || die "cannot download nettle 3.10.1"
+    tar -C "$WORK/nettle-src" -xzf "$WORK/nettle.tar.gz" --strip-components=1
+    ( cd "$WORK/nettle-src" && \
+      ./configure --prefix="$NETTLE_PREFIX" --disable-shared --enable-static --disable-openssl >/dev/null && \
+      make -j"$(nproc)" >/dev/null && make install >/dev/null ) || die "nettle 3.10.1 build failed"
+  fi
+  [ -f "$NETTLE_PREFIX/lib/libnettle.a" ] || die "nettle build produced no libnettle.a"
+  NETTLE_PKGCONFIG="$NETTLE_PREFIX/lib/pkgconfig"
+  NETTLE_CFLAGS=(--extra-cflags="-I$NETTLE_PREFIX/include")
+  NETTLE_LDFLAGS=(--extra-ldflags="-L$NETTLE_PREFIX/lib")
 fi
 
 # -------------------------------------------------------------------- Rust ---
@@ -164,8 +188,10 @@ cfg_args=(--target-list=aarch64-softmmu --enable-pvg --enable-lzfse --enable-sli
   --disable-werror --disable-qom-cast-debug --prefix=/opt/vphone)
 if [ "${#LZFSE_CFLAGS[@]}" -gt 0 ]; then cfg_args+=("${LZFSE_CFLAGS[@]}"); fi
 if [ "${#LZFSE_LDFLAGS[@]}" -gt 0 ]; then cfg_args+=("${LZFSE_LDFLAGS[@]}"); fi
+if [ "${#NETTLE_CFLAGS[@]}" -gt 0 ]; then cfg_args+=("${NETTLE_CFLAGS[@]}"); fi
+if [ "${#NETTLE_LDFLAGS[@]}" -gt 0 ]; then cfg_args+=("${NETTLE_LDFLAGS[@]}"); fi
 (
-  export PKG_CONFIG_PATH="$PKG${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+  export PKG_CONFIG_PATH="$PKG${NETTLE_PKGCONFIG:+:$NETTLE_PKGCONFIG}${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
   cd "$VL/qemu/build"
   if [ ! -f config.status ]; then
     ../configure "${cfg_args[@]}"
