@@ -6,6 +6,27 @@ Notes and scripts for the goal: run the virtual iPhone inside a Kaggle notebook
 The upstream repo is Windows-only at its app layer. This folder adapts the Linux side
 that already exists in this repo (`vphone-linux/` and the three forks in `external/`).
 
+## Credits
+
+This repository is an unofficial copy of
+[atomsprout/vphone-windows](https://github.com/atomsprout/vphone-windows) by atomsprout.
+All credit for the virtual iPhone, the Windows app, the Linux flow and the graphics
+libraries belongs to the original authors:
+
+- [atomsprout/vphone-windows](https://github.com/atomsprout/vphone-windows) - the Windows
+  port this copy comes from.
+- [YahiaAngelo/vphone-linux](https://github.com/YahiaAngelo/vphone-linux) - the Linux
+  stack and its QEMU fork.
+- [Lakr233/vphone-cli](https://github.com/Lakr233/vphone-cli) - the device tooling and
+  `vphoned`.
+- [steelbrain/reims-vgpu](https://github.com/steelbrain/reims-vgpu) and
+  [steelbrain/metal2vulkan](https://github.com/steelbrain/metal2vulkan) - the GPU path.
+- QEMU - the CPU emulator.
+
+The `kaggle/` folder is the only new work in this copy. It holds scripts and notes to try
+the Linux side on Kaggle. The upstream licence and legal notes still apply; no Apple
+files are included.
+
 ## Step 1: find out what Kaggle allows
 
 `probe.sh` reports the notebook's limits. It changes nothing. It checks:

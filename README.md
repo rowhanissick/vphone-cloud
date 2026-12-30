@@ -1,5 +1,11 @@
 # vphone-windows
 
+> **Note:** This repo (`rowhanissick/vphone-cloud`) is an unofficial copy of
+> [atomsprout/vphone-windows](https://github.com/atomsprout/vphone-windows). All credit for
+> the virtual iPhone, the Windows app, the Linux flow and the graphics libraries belongs to
+> the original authors (see [Credits](#credits) and [kaggle/README.md](kaggle/README.md)).
+> The only new work here is the `kaggle/` folder, which tries the Linux side on Kaggle.
+
 **English** | [简体中文](README.zh-CN.md)
 
 **[Site](https://atomsprout.com/vphone-windows/)** · **[Documentation](https://atomsprout.com/vphone-windows/docs/guide/overview)** · **[How it works](https://atomsprout.com/vphone-windows/blog/2026/12/06/how-it-works)** · **[FAQ](https://atomsprout.com/vphone-windows/docs/guide/faq)** · **Videos: [iPhone Duo](https://www.youtube.com/shorts/Vtjr6on3_A0), [iPhone 16](https://www.youtube.com/shorts/Ipp85Rp3m1o)**
