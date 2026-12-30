@@ -106,13 +106,19 @@ else
       https://ftp.gnu.org/gnu/nettle/nettle-3.10.1.tar.gz || die "cannot download nettle 3.10.1"
     tar -C "$WORK/nettle-src" -xzf "$WORK/nettle.tar.gz" --strip-components=1
     ( cd "$WORK/nettle-src" && \
-      ./configure --prefix="$NETTLE_PREFIX" --disable-shared --enable-static --disable-openssl >/dev/null && \
+      ./configure --prefix="$NETTLE_PREFIX" --libdir="$NETTLE_PREFIX/lib" \
+        --disable-shared --enable-static --disable-openssl >/dev/null && \
       make -j"$(nproc)" >/dev/null && make install >/dev/null ) || die "nettle 3.10.1 build failed"
   fi
-  [ -f "$NETTLE_PREFIX/lib/libnettle.a" ] || die "nettle build produced no libnettle.a"
-  NETTLE_PKGCONFIG="$NETTLE_PREFIX/lib/pkgconfig"
+  NETTLE_LIB=$(find "$NETTLE_PREFIX" -name libnettle.a 2>/dev/null | head -1)
+  [ -n "$NETTLE_LIB" ] || die "nettle build produced no libnettle.a under $NETTLE_PREFIX"
+  NETTLE_LIBDIR=$(dirname "$NETTLE_LIB")
+  NETTLE_PKGCONFIG=$(find "$NETTLE_PREFIX" -name nettle.pc 2>/dev/null | head -1)
+  [ -n "$NETTLE_PKGCONFIG" ] || die "nettle build produced no nettle.pc under $NETTLE_PREFIX"
+  NETTLE_PKGCONFIG=$(dirname "$NETTLE_PKGCONFIG")
+  log "nettle: libnettle.a in $NETTLE_LIBDIR, pkgconfig in $NETTLE_PKGCONFIG"
   NETTLE_CFLAGS=(--extra-cflags="-I$NETTLE_PREFIX/include")
-  NETTLE_LDFLAGS=(--extra-ldflags="-L$NETTLE_PREFIX/lib")
+  NETTLE_LDFLAGS=(--extra-ldflags="-L$NETTLE_LIBDIR")
 fi
 
 # -------------------------------------------------------------------- Rust ---
