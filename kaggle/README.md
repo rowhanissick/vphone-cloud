@@ -93,6 +93,16 @@ Version 5 finished with exit code 0. `qemu-system-aarch64 --version`:
 Output: `/kaggle/working/vphone-build-out`, 663 MB (694 MB on disk), in about 40 minutes
 including wait time, on 4 cores. Save that folder as a private Dataset.
 
+### Vulkan probe result (Dec 31, 2026)
+
+- `rowhanissick/vphone-cloud-vulkan-probe` version 1 (GPU T4 x2): no NVIDIA Vulkan
+  library and no Vulkan device. The Kaggle image has no Vulkan ICD files.
+- `rowhanissick/vphone-cloud-vulkan-probe-cpu` version 1 (no GPU): after installing
+  `mesa-vulkan-drivers`, `vulkaninfo` finds `llvmpipe` (lavapipe), Vulkan 1.4.318,
+  LLVM 20.1.2, with `VK_EXT_external_memory_host`.
+- So software Vulkan works on Kaggle, but it runs on the CPU and is slow.
+- GPU notebook version 3 (NVIDIA ICD check plus lavapipe fallback) is queued for a T4.
+
 ## What the probe decides
 
 | Probe result | What it means for the plan |

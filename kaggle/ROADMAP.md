@@ -78,6 +78,16 @@ What it means: scratch disk is enough for the build. Making the phone stays outs
 T4 Vulkan is still unknown: install `vulkan-tools` and NVIDIA Vulkan files, then check
 `VK_EXT_external_memory_host`.
 
+### Vulkan check (Dec 31, 2026)
+
+- GPU notebook `rowhanissick/vphone-cloud-vulkan-probe` version 1 (T4 x2): no NVIDIA
+  Vulkan library, no Vulkan device (the image has no Vulkan ICD files).
+- CPU notebook `rowhanissick/vphone-cloud-vulkan-probe-cpu` version 1 (no GPU):
+  `mesa-vulkan-drivers` gives `llvmpipe` (lavapipe), Vulkan 1.4.318, LLVM 20.1.2,
+  with `VK_EXT_external_memory_host`.
+- So software Vulkan works on Kaggle, but it runs on the CPU and is slow.
+- GPU notebook version 3 (NVIDIA ICD check plus lavapipe fallback) is queued for a T4.
+
 ## Build fix (Phase 2)
 
 QEMU configure needs nettle 3.10 or newer; Ubuntu 24.04 ships 3.9.1. Notebook versions 3
@@ -89,3 +99,7 @@ this fix.
 
 Phase 2 passed (version 5, Dec 30, 2026). Save `/kaggle/working/vphone-build-out` as a
 private Dataset. Then Phase 3: make the phone folder on a Linux host with root.
+
+The Vulkan probe version 3 is queued for a T4. When it runs, read its log and update
+this file. The CPU probe shows lavapipe has `VK_EXT_external_memory_host`, so a slow
+software Vulkan path exists if the T4 has no NVIDIA Vulkan driver.
